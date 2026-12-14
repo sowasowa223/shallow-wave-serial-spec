@@ -1,34 +1,83 @@
+catalog_version: "0.2.0"
+updated_at: "2026-12-14"
+conventions: spec/CONVENTIONS.md
 specs:
-  primitive_rhs:
-    path: spec/component/dynamics/shallow_water/primitive_rhs/controlled_spec.md
-    version: "0.1.0"
-  periodic:
-    path: spec/component/dynamics/shallow_water/periodic/controlled_spec.md
-    version: "0.1.0"
-  centered2:
-    path: spec/component/dynamics/shallow_water/centered2/controlled_spec.md
-    version: "0.1.0"
-  upwind1:
-    path: spec/component/dynamics/shallow_water/upwind1/controlled_spec.md
-    version: "0.1.0"
-  euler:
-    path: spec/component/dynamics/shallow_water/euler/controlled_spec.md
-    version: "0.1.0"
-  ssprk2:
-    path: spec/component/dynamics/shallow_water/ssprk2/controlled_spec.md
-    version: "0.1.0"
-  centered2_euler:
-    path: spec/profile/dynamics/shallow_water/centered2_euler/controlled_spec.md
-    version: "0.1.0"
-  centered2_ssprk2:
-    path: spec/profile/dynamics/shallow_water/centered2_ssprk2/controlled_spec.md
-    version: "0.1.0"
-  upwind1_euler:
-    path: spec/profile/dynamics/shallow_water/upwind1_euler/controlled_spec.md
-    version: "0.1.0"
-  pulse:
-    path: spec/problem/shallow_water/pulse/controlled_spec.md
-    version: "0.1.0"
-  acceptance:
-    path: spec/targets/serial/acceptance.md
-    version: "0.1.0"
+  - spec_kind: component
+    spec_id: periodic
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/periodic/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/periodic/tests.md
+    deps_path: spec/component/dynamics/shallow_water/periodic/deps.yaml
+  - spec_kind: component
+    spec_id: centered2
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/centered2/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/centered2/tests.md
+    deps_path: spec/component/dynamics/shallow_water/centered2/deps.yaml
+  - spec_kind: component
+    spec_id: upwind1
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/upwind1/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/upwind1/tests.md
+    deps_path: spec/component/dynamics/shallow_water/upwind1/deps.yaml
+  - spec_kind: component
+    spec_id: primitive_rhs
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/primitive_rhs/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/primitive_rhs/tests.md
+    deps_path: spec/component/dynamics/shallow_water/primitive_rhs/deps.yaml
+  - spec_kind: component
+    spec_id: euler
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/euler/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/euler/tests.md
+    deps_path: spec/component/dynamics/shallow_water/euler/deps.yaml
+  - spec_kind: component
+    spec_id: ssprk2
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/ssprk2/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/ssprk2/tests.md
+    deps_path: spec/component/dynamics/shallow_water/ssprk2/deps.yaml
+  - spec_kind: component
+    spec_id: vorticity
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/component/dynamics/shallow_water/vorticity/controlled_spec.md
+    tests_path: spec/component/dynamics/shallow_water/vorticity/tests.md
+    deps_path: spec/component/dynamics/shallow_water/vorticity/deps.yaml
+  - spec_kind: profile
+    spec_id: centered2_euler
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/profile/dynamics/shallow_water/centered2_euler/controlled_spec.md
+    deps_path: spec/profile/dynamics/shallow_water/centered2_euler/deps.yaml
+  - spec_kind: profile
+    spec_id: centered2_ssprk2
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/profile/dynamics/shallow_water/centered2_ssprk2/controlled_spec.md
+    deps_path: spec/profile/dynamics/shallow_water/centered2_ssprk2/deps.yaml
+  - spec_kind: profile
+    spec_id: upwind1_euler
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/profile/dynamics/shallow_water/upwind1_euler/controlled_spec.md
+    deps_path: spec/profile/dynamics/shallow_water/upwind1_euler/deps.yaml
+  - spec_kind: problem
+    spec_id: pulse
+    spec_version: "0.2.0"
+    status: controlled_draft
+    controlled_spec_path: spec/problem/shallow_water/pulse/controlled_spec.md
+    tests_path: spec/problem/shallow_water/pulse/tests.md
+    deps_path: spec/problem/shallow_water/pulse/deps.yaml
+    default_config: spec/problem/shallow_water/pulse/pulse.nml
+targets:
+  - target_id: fortran_cpu_serial
+    target_version: "0.2.0"
+    path: spec/targets/fortran_cpu_serial.yaml

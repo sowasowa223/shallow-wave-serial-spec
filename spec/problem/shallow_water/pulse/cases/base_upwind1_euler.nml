@@ -1,0 +1,5 @@
+&pulse_config
+  profile_id = 'upwind1_euler'
+  profile_version = '0.2.0'
+  output_path = 'base_upwind1_euler.nc'
+/

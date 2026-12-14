@@ -1,0 +1,14 @@
+# build products
+*.o
+*.mod
+*.smod
+/pulse
+/build/
+/tests/bin/
+# run output
+*.nc
+!spec/**/golden/*.nc
+# python
+__pycache__/
+*.pyc
+.venv/

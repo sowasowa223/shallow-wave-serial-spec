@@ -1,18 +1,38 @@
-# 逐次2次元浅水波モデルの仕様
+# 逐次2次元浅水波モデル仕様
 
-[日本語](README.ja.md) · [English](README.md)
+日本語 · [English](README.md)
 
-平坦な底面上の周期領域で、水位擾乱と水平速度を1プロセスで時間発展させるFortranモデルの仕様。全格子を1プロセス・1スレッドで扱う。基準解法は既存の浅水波モデルの中心差分と前進Euler法を引き継ぐ。
+平坦で二重周期の平面上で水位偏差と水平速度を時間発展させ、各ステップを NetCDF に書き出す、1プロセス・1スレッドの Fortran モデルの仕様です。[spec2science](https://github.com/seiya/spec2science) の流儀に従っています。各部品は言語に依存しない形で公開インターフェースを固定し、各部品と問題には具体的な入力と期待値を持つ `tests.md` があり、実装者（人でも LLM でも）が自分で決める余地を残しません。
 
-| 読む順番 | 決めること |
+まず [spec/CONVENTIONS.ja.md](spec/CONVENTIONS.ja.md) を読んでください（配列の形、インターフェースの書き方、版の規則、試験の判定方法）。英語版が正本で、日本語版はその対訳です。
+
+| 読む順 | 定めていること |
 |---|---|
-| [pulse](spec/problem/shallow_water/pulse/controlled_spec.ja.md) | 実験条件、初期値、NetCDFの出力 |
-| [centered2_euler](spec/profile/dynamics/shallow_water/centered2_euler/controlled_spec.ja.md) · [centered2_ssprk2](spec/profile/dynamics/shallow_water/centered2_ssprk2/controlled_spec.ja.md) · [upwind1_euler](spec/profile/dynamics/shallow_water/upwind1_euler/controlled_spec.ja.md) | 実験で選択する数値解法の組み合わせ |
-| [primitive_rhs](spec/component/dynamics/shallow_water/primitive_rhs/controlled_spec.ja.md) · [periodic](spec/component/dynamics/shallow_water/periodic/controlled_spec.ja.md) · [centered2](spec/component/dynamics/shallow_water/centered2/controlled_spec.ja.md) · [upwind1](spec/component/dynamics/shallow_water/upwind1/controlled_spec.ja.md) · [euler](spec/component/dynamics/shallow_water/euler/controlled_spec.ja.md) · [ssprk2](spec/component/dynamics/shallow_water/ssprk2/controlled_spec.ja.md) | 物理方程式、境界、各差分・時間積分の入出力と式 |
-| [acceptance](spec/targets/serial/acceptance.ja.md) | 実装後に満たすべき試験 |
+| [pulse](spec/problem/shallow_water/pulse/controlled_spec.ja.md)（[試験](spec/problem/shallow_water/pulse/tests.ja.md)） | 実行プログラム：設定（namelist）、初期条件、ステップの組み立て、NetCDF 出力、エラー |
+| [centered2_euler](spec/profile/dynamics/shallow_water/centered2_euler/controlled_spec.ja.md) · [centered2_ssprk2](spec/profile/dynamics/shallow_water/centered2_ssprk2/controlled_spec.ja.md) · [upwind1_euler](spec/profile/dynamics/shallow_water/upwind1_euler/controlled_spec.ja.md) | プロファイル：実行に使う部品の組み合わせ（`centered2_euler` が既定で、必須の基準） |
+| [primitive_rhs](spec/component/dynamics/shallow_water/primitive_rhs/controlled_spec.ja.md) · [periodic](spec/component/dynamics/shallow_water/periodic/controlled_spec.ja.md) · [centered2](spec/component/dynamics/shallow_water/centered2/controlled_spec.ja.md) · [upwind1](spec/component/dynamics/shallow_water/upwind1/controlled_spec.ja.md) · [euler](spec/component/dynamics/shallow_water/euler/controlled_spec.ja.md) · [ssprk2](spec/component/dynamics/shallow_water/ssprk2/controlled_spec.ja.md) · [vorticity](spec/component/dynamics/shallow_water/vorticity/controlled_spec.ja.md) | 部品：それぞれ1つの演算と、その公開インターフェース（§5.1）と `tests.md` |
+| [fortran_cpu_serial](spec/targets/fortran_cpu_serial.yaml) | 実行環境：コンパイラ、フラグ、ライブラリ、ファイル配置 |
+| [spec_catalog.yaml](spec/registry/spec_catalog.yaml) | 全仕様の版とパス |
 
-実験の [deps.yaml](spec/problem/shallow_water/pulse/deps.yaml)でプロファイルを明示する。各プロファイルの deps.yaml は部品のIDと版を固定する。日英は同一仕様の対訳であり、識別子・数式・設定ファイルを共有する。
+## プロファイルの選び方
 
-拡張するには、共通インターフェースを満たす部品を追加し、その部品を使うプロファイルを登録する。実験側はプロファイルIDだけを変更する。部品の数式を変更する場合は版も更新する。 [仕様カタログ](spec/registry/spec_catalog.yaml)
+実行プログラムは namelist `&pulse_config` を読みます（基準設定は [pulse.nml](spec/problem/shallow_water/pulse/pulse.nml)）。`profile_id` と `profile_version` で実行時にプロファイルを選び、未知の ID・版の不一致・未実装のプロファイルは、出力を作る前にエラーで停止します。
 
-構成の参考 [spec2science](https://github.com/seiya/spec2science/tree/main/sample/spec/profile/dynamics/shallow_water). この仕様集のYAMLは独自の簡易形式。
+## 拡張するには
+
+- **新しい空間差分**：`centered2__advect` と同じ引数の部品を別名で追加し、その `tests.md`、それを選ぶプロファイルを用意して、pulse §4 にプロファイルを加える。
+- **新しい時間積分**：部品とその段の手順（`euler` §3・`ssprk2` §3 のような）を追加する。段の手順は pulse §7 に列挙するので、問題仕様の版も上がる。
+- 式・インターフェース・試験を変えたら版を上げる（`spec/CONVENTIONS.md` §5）。
+
+## 期待値と CI
+
+`tools/reference/swm_reference.py` は仕様を Python/NumPy に書き写した独立参照実装です。`tools/reference/make_golden.py` が、各 `tests.md` の期待値と `pulse/golden/` のファイルをすべて生成します。`tools/check_specs.py` は、カタログ・版・依存関係・対訳・リンク・期待値が最新かを確認します。どちらも CI で実行されます。
+
+```bash
+pip install -r requirements.txt
+python3 -I tools/check_specs.py
+```
+
+## 出典
+
+基準設定の数値的な選択（中心差分、前進 Euler、r = 1 で意図的に途切れる `cos²` の山）は、以前の浅水波モデルに由来します。仕様はそれだけで完結しており、そのモデルのコードは必要ありません。

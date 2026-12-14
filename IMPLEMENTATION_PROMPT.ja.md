@@ -1,32 +1,23 @@
-このリポジトリの spec/ にある仕様書を使って、Fortranで逐次2次元浅水波モデルを
-実装し、可能な範囲でビルド・実行・検証してください。
+このリポジトリの spec/ にある仕様書を使って、Fortran で逐次2次元浅水波モデルを
+実装し、ビルド・実行・検証してください。CLAUDE.md の指示に従ってください。
 
 【仕様の読み方】
-1. README.ja.md を読み、仕様の構成を把握してください。
-2. spec/problem/shallow_water/pulse/ の controlled_spec.ja.md と deps.yaml を読み、
-   実験条件と採用プロファイルを確認してください。
-3. spec/registry/spec_catalog.yaml を使ってプロファイルのIDと版を解決し、
-   そのプロファイルの deps.yaml が指定する各部品の仕様を読んでください。
-4. spec/targets/serial/acceptance.ja.md を読み、実装前に合格条件を確認してください。
+1. spec/CONVENTIONS.md（英語版が正本）を読み、配列・インターフェース・版・試験の規則を把握する。
+2. spec/problem/shallow_water/pulse/controlled_spec.md と tests.md を読み、
+   実行時設定（namelist）、初期条件、ステップの組み立て、NetCDF 出力、エラー処理を確認する。
+3. spec/registry/spec_catalog.yaml から、各プロファイルとその deps.yaml が選ぶ部品の仕様を読む。
+4. spec/targets/fortran_cpu_serial.yaml で、コンパイラ・フラグ・ライブラリ・配置を確認する。
 
 【今回実装する範囲】
-・pulse 実験を、既定の centered2_euler プロファイルで実行できるようにしてください。
-・MPIやOpenMPを必要としない、1プロセス・1スレッドの逐次版とします。
-・既存の仕様書は保持し、実装は src/、検証用コードは tests/ に追加してください。
-・初期条件、方程式の右辺、空間差分、時間積分、出力を分けてください。
-  特に、時間積分器が右辺評価を呼ぶ構造とし、右辺評価の中に
-  前進Eulerの更新式を埋め込まないでください。
-・今回は将来用の ssprk2 と upwind1 の実装は不要です。
-  未実装のプロファイルを選んだ場合は、理由を表示して実行前に終了してください。
-・プロファイルIDを変更したときに選択が実行へ反映される仕組みを用意し、
-  設定と実際に使われた計算法を追跡できるようにしてください。
+・部品7つ（periodic, centered2, upwind1, primitive_rhs, euler, ssprk2, vorticity）を、
+  各 §5.1 の公開インターフェースどおりに、部品ごとに1モジュールで実装する。
+・pulse 問題を実装し、少なくとも既定の centered2_euler プロファイルで実行できるようにする。
+  実装しないプロファイルを選んだ場合は pulse §9 の profile_not_implemented で終了する。
+・実装は src/、試験コードは tests/、ビルドは Makefile（all / test / clean）に置く。
 
-【成果物と確認】
-・Linuxでビルド・実行できる Makefile と具体的な実行手順を用意してください。
-・まず短いテストで、初期の水位偏差、周期境界、1ステップ後の h, u, v を確認してください。
-・続いて、仕様書の24×22格子・12ステップの試験を実行し、
-  実装の計算ルーチンを流用しない独立した参照解と、全時刻の h, u, v, s を比較してください。
-・最後に42×42格子・600ステップの基準実験を実行し、
-  OUTPUT.nc の変数、次元、時刻、有限性を確認してください。
-・最終報告には、ビルドと実行のコマンド、各試験の結果、参照解との最大絶対誤差、
-  環境上実行できなかった項目を記載してください。
+【確認】
+・各部品の tests.md の全試験を実行する。
+・pulse の tests.md の全試験を実行する（tiny → mid → base → 出力形式 → 選択 → エラー）。
+  期待値は spec/problem/shallow_water/pulse/golden/ の CSV と比較する。
+・最終報告には、ビルドと実行のコマンド、各試験の合否、golden との最大誤差、
+  実行できなかった項目とその理由、仕様の不足・矛盾として報告すべき点を記載する。
