@@ -35,7 +35,21 @@ $$
 公開される演算は `periodic__neighbors` のみである。§5.1 に対するいかなる変更も、新しい `MINOR` バージョンとしてリリースする（`spec/CONVENTIONS.md` §5）。
 
 ### 5.1 正準インタフェースブロック
-@@YAML@@
+```yaml
+module_parameters: []
+types: []
+procedures:
+- kind: subroutine
+  name: periodic__neighbors
+  args:
+  - {name: nx, rank: 0, intent: in, spec: {type: integer}}
+  - {name: ny, rank: 0, intent: in, spec: {type: integer}}
+  - {name: ie, rank: 1, intent: out, spec: {type: integer}, dims: [nx]}
+  - {name: iw, rank: 1, intent: out, spec: {type: integer}, dims: [nx]}
+  - {name: jn, rank: 1, intent: out, spec: {type: integer}, dims: [ny]}
+  - {name: js, rank: 1, intent: out, spec: {type: integer}, dims: [ny]}
+  - {name: guard_pass, rank: 0, intent: out, spec: {type: logical}}
+```
 
 ## 6. 禁止事項
 ハロセルまたはゴーストセル、場の複製、および §3 の周期写像以外のいかなる境界も禁止する。他の部品の内部で、これらの表の代わりに独自の剰余演算によって隣接点を求めることを禁止する。
