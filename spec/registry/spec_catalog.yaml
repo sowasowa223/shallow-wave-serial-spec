@@ -1,0 +1,34 @@
+specs:
+  primitive_rhs:
+    path: spec/component/dynamics/shallow_water/primitive_rhs/controlled_spec.md
+    version: "0.1.0"
+  periodic:
+    path: spec/component/dynamics/shallow_water/periodic/controlled_spec.md
+    version: "0.1.0"
+  centered2:
+    path: spec/component/dynamics/shallow_water/centered2/controlled_spec.md
+    version: "0.1.0"
+  upwind1:
+    path: spec/component/dynamics/shallow_water/upwind1/controlled_spec.md
+    version: "0.1.0"
+  euler:
+    path: spec/component/dynamics/shallow_water/euler/controlled_spec.md
+    version: "0.1.0"
+  ssprk2:
+    path: spec/component/dynamics/shallow_water/ssprk2/controlled_spec.md
+    version: "0.1.0"
+  centered2_euler:
+    path: spec/profile/dynamics/shallow_water/centered2_euler/controlled_spec.md
+    version: "0.1.0"
+  centered2_ssprk2:
+    path: spec/profile/dynamics/shallow_water/centered2_ssprk2/controlled_spec.md
+    version: "0.1.0"
+  upwind1_euler:
+    path: spec/profile/dynamics/shallow_water/upwind1_euler/controlled_spec.md
+    version: "0.1.0"
+  pulse:
+    path: spec/problem/shallow_water/pulse/controlled_spec.md
+    version: "0.1.0"
+  acceptance:
+    path: spec/targets/serial/acceptance.md
+    version: "0.1.0"
