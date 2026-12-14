@@ -4,8 +4,8 @@
 
 ## 0. Meta information
 - `test_profile_id`: `pulse_l1`
-- `test_profile_version`: `0.2.0`
-- `spec_ref`: `pulse` `0.2.0`
+- `test_profile_version`: `0.2.1`
+- `spec_ref`: `pulse` `0.2.1`
 
 ## 1. Purpose
 Verify the assembled executable: rest state, step composition against values small enough to check by hand, a multi-step integration on a non-square grid compared with the independent reference, the 600-step baseline, the output file format, profile selection and every error of §9. The component tests (`spec/component/**/tests.md`) are run as well; this suite does not repeat them.
@@ -105,9 +105,9 @@ Record 2 (time = 2400.0 s):
 | j=1 | 2.7346736220929944e-10 | -2.1557727863468053e-09 | -7.575228542409783e-10 | 1.7085330893450707e-09 |
 
 <!-- END GENERATED: pulse_tiny_inline -->
-- `p_mid_pass` (*per profile*, `mid_<profile>.nml`): exit status 0; twelve records; every value is finite; records 1, 6 and 12 match `golden/mid_<profile>.csv` element by element; for every record, `max |q|` and `sqrt(mean(q²))` of each of `h`, `u`, `v`, `s` match `golden/mid_<profile>_summary.csv` with `rtol = 1e-9`, `atol = 0`.
-- `p_base_pass` (*per profile*, `base_<profile>.nml`; for `centered2_euler` also with no argument and with `pulse.nml`): exit status 0; 600 records; `time(n) = n × 1200.0` exactly; every value is finite; at records 1, 100, 200, 300, 400, 500, 600 the summaries match `golden/base_<profile>_summary.csv` with `rtol = 1e-8`, `atol = 0`. The three baseline runs of `centered2_euler` give files with identical contents.
-- `p_netcdf_format_pass` (`tiny_centered2_euler.nml`): the file is NetCDF classic (CDF-1); its dimensions, variables, types, `units` and `long_name` attributes are exactly those of §8 (no other variable, dimension or variable attribute); `time` is the unlimited dimension; `x = [0, 100000, 200000, 300000]` and `y = [0, 150000, 300000]` exactly; the global attributes are exactly those of §8, with `problem_id = "pulse"`, `problem_version = "0.2.0"`, the profile and component IDs of `centered2_euler`, every version `"0.2.0"`, and the numeric attributes equal to the namelist values.
+- `p_mid_pass` (*per profile*, `mid_<profile>.nml`): exit status 0; twelve records; every value is finite; records 1, 6 and 12 match `golden/mid_<profile>.csv` element by element; for every record, `max |q|` and `sqrt(mean(q²))` of each of `h`, `u`, `v`, `s` match `golden/mid_<profile>_summary.csv` with `rtol = 1e-9` and the `atol` of that variable stated above (`1e-13` for `h`, `1e-14` for `u`, `v`, `1e-20` for `s`). A summary has the unit of its variable and takes that variable's `atol`; this absorbs `s` at record 1 of the profiles using `euler`, which is zero in exact arithmetic (one step from rest gives a curl-free velocity) and holds only rounding noise of order `1e-25`.
+- `p_base_pass` (*per profile*, `base_<profile>.nml`; for `centered2_euler` also with no argument and with `pulse.nml`): exit status 0; 600 records; `time(n) = n × 1200.0` exactly; every value is finite; at records 1, 100, 200, 300, 400, 500, 600 the summaries match `golden/base_<profile>_summary.csv` with `rtol = 1e-8` and the `atol` of each variable as in `p_mid_pass`. The three baseline runs of `centered2_euler` give files with identical contents.
+- `p_netcdf_format_pass` (`tiny_centered2_euler.nml`): the file is NetCDF classic (CDF-1); its dimensions, variables, types, `units` and `long_name` attributes are exactly those of §8 (no other variable, dimension or variable attribute); `time` is the unlimited dimension; `x = [0, 100000, 200000, 300000]` and `y = [0, 150000, 300000]` exactly; the global attributes are exactly those of §8, with `problem_id = "pulse"`, `problem_version = "0.2.1"`, the profile and component IDs of `centered2_euler`, every other version `"0.2.0"`, and the numeric attributes equal to the namelist values.
 - `p_selection_pass` (*per profile*, `tiny_<profile>.nml`): the global attributes `profile_id`, `space_id`, `time_id` name the profile and the components of its `deps.yaml`; every component version attribute satisfies the constraint of the profile's `deps.yaml` and of `pulse/deps.yaml`. Changing only `profile_id` between two implemented profiles changes the result to the other profile's golden values (covered by `p_tiny_pass`).
 - `p_not_implemented_xfail` (each listed profile the implementation does not implement, `tiny_<profile>.nml`): code `profile_not_implemented`; no output file.
 - `p_errors_xfail`: each run below ends with a nonzero exit status, writes the single line `pulse: error: <code>: ...` to standard error with the code shown, and leaves no file at its `output_path`.
