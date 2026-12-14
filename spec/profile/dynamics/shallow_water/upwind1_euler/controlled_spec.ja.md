@@ -1,23 +1,36 @@
-# upwind1_euler
+# Controlled Spec: upwind1_euler(プロファイルの仕様)
 
-`spec_kind=profile` · `spec_version=0.1.0` · `status=controlled_draft`
+日本語 · [English](controlled_spec.md)
 
-## 1. 対象部品と互換性
+## 0. メタ情報
+- `spec_id`: `upwind1_euler`
+- `spec_version`: `0.2.0`
+- `status`: `controlled_draft`
+- `spec_kind`: `profile`
+- `domain`: `dynamics`
+- `family`: `shallow_water`
 
-[deps.yaml](deps.yaml) · [primitive_rhs](../../../../component/dynamics/shallow_water/primitive_rhs/controlled_spec.ja.md) · [periodic](../../../../component/dynamics/shallow_water/periodic/controlled_spec.ja.md) · [upwind1](../../../../component/dynamics/shallow_water/upwind1/controlled_spec.ja.md) · [euler](../../../../component/dynamics/shallow_water/euler/controlled_spec.ja.md)
+## 1. 選択する部品と互換性の範囲
+[deps.yaml](deps.yaml) は、この一覧の機械可読な形式である。
+
+| 役割 | `component` | 制約 |
+|---|---|---|
+| 右辺 | [primitive_rhs](../../../../component/dynamics/shallow_water/primitive_rhs/controlled_spec.ja.md) | `>=0.2.0 <0.3.0` |
+| 境界 | [periodic](../../../../component/dynamics/shallow_water/periodic/controlled_spec.ja.md) | `>=0.2.0 <0.3.0` |
+| 空間(移流) | [upwind1](../../../../component/dynamics/shallow_water/upwind1/controlled_spec.ja.md) | `>=0.2.0 <0.3.0` |
+| 時間 | [euler](../../../../component/dynamics/shallow_water/euler/controlled_spec.ja.md) | `>=0.2.0 <0.3.0` |
 
 ## 2. 適用条件
+採用は明示的である:`problem` がその実行時の設定でこのプロファイルを指名する。自動的な選択はない。予報変数が水面変位と水平速度である、2 次元、一様なデカルト格子、平坦な底、二重周期、逐次の問題(`problem` `pulse`)にのみ採用する。
 
-2次元・一様直交格子・平坦底・両方向周期・逐次実行。予報変数は水位偏差と水平速度。
+## 3. 数値的な制約と順序
+- 移流:`upwind1__advect`。`h`、`u`、`v` のそれぞれに、同じ段の状態の速度を用いて適用する。
+- 時間積分:1 ステップあたり右辺を一度評価し、続いて `euler__advance` を行う(`euler` §3)。
+- 境界:初期化時に一度だけ計算する `periodic__neighbors` の隣接表。
+- 風上差分の移流は散逸的であるが、移流項にのみ作用する。圧力勾配項と発散項は(`primitive_rhs` による)中心差分のままであるため、波の部分は `centered2_euler` について述べた振る舞いを保つ。
 
-## 3. 計算順と制約
-
-時間積分器 `euler` が各段の状態を右辺評価器に渡す。評価のたびに周期境界を適用し、 `upwind1` で全格子の右辺を計算する。全段完了後に診断量を計算する。
-
-## 4. 解決失敗時
-
-未知のID、未対応の版、未実装の選択は初期化時にエラーとする。代替への自動切替は禁止。
+## 4. フォールバック規則
+未知のプロファイル ID、実行ファイルが実装していないプロファイルの版、または実行ファイルが実装していないプロファイルを選択することは、初期化時に、いかなる出力の作成よりも前に検出されるエラーである。他のプロファイルや版による自動的な代替は禁止する。
 
 ## 5. 追跡可能性
-
-NetCDFの大域属性に選択した profile_id、profile_version、space_id、time_id を記録する。
+実行ファイルは、`profile_id`、`profile_version`、および選択されたすべての部品の ID と版を、NetCDF の大域属性として記録する(問題 `pulse` §7)。
