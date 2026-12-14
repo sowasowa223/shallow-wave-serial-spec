@@ -4,8 +4,8 @@
 
 ## 0. メタ情報
 - `test_profile_id`: `pulse_l1`
-- `test_profile_version`: `0.2.0`
-- `spec_ref`: `pulse` `0.2.0`
+- `test_profile_version`: `0.2.1`
+- `spec_ref`: `pulse` `0.2.1`
 
 ## 1. 目的
 組み立てた実行ファイルを検証する:静止状態、手で確認できるほど小さな値に対するステップの構成、独立した参照実装と比較する非正方格子上の複数ステップの積分、600 ステップの基準設定、出力ファイルの形式、プロファイルの選択、および §9 のすべてのエラー。部品のテスト(`spec/component/**/tests.md`)も実行する。本テスト群はそれらを繰り返さない。
@@ -105,9 +105,9 @@ Record 2 (time = 2400.0 s):
 | j=1 | 2.7346736220929944e-10 | -2.1557727863468053e-09 | -7.575228542409783e-10 | 1.7085330893450707e-09 |
 
 <!-- END GENERATED: pulse_tiny_inline -->
-- `p_mid_pass`(*プロファイルごと*、`mid_<profile>.nml`):終了ステータス 0。レコードは十二個。すべての値が有限である。レコード 1、6 および 12 が `golden/mid_<profile>.csv` に要素ごとに一致する。すべてのレコードについて、`h`、`u`、`v`、`s` のそれぞれの `max |q|` と `sqrt(mean(q²))` が、`rtol = 1e-9`、`atol = 0` で `golden/mid_<profile>_summary.csv` に一致する。
-- `p_base_pass`(*プロファイルごと*、`base_<profile>.nml`。`centered2_euler` については引数なし、および `pulse.nml` でも実行する):終了ステータス 0。レコードは 600 個。`time(n) = n × 1200.0` が厳密に成り立つ。すべての値が有限である。レコード 1、100、200、300、400、500、600 における要約量が、`rtol = 1e-8`、`atol = 0` で `golden/base_<profile>_summary.csv` に一致する。`centered2_euler` の三つの基準設定の実行は、内容が同一のファイルを生成する。
-- `p_netcdf_format_pass`(`tiny_centered2_euler.nml`):ファイルは NetCDF classic(CDF-1)である。その次元、変数、型、`units` および `long_name` 属性は、まさに §8 のものである(他の変数、次元、変数属性はない)。`time` は無制限次元である。`x = [0, 100000, 200000, 300000]` および `y = [0, 150000, 300000]` が厳密に成り立つ。大域属性はまさに §8 のものであり、`problem_id = "pulse"`、`problem_version = "0.2.0"`、`centered2_euler` のプロファイルと部品の ID、すべての版が `"0.2.0"`、数値属性は namelist の値に等しい。
+- `p_mid_pass`(*プロファイルごと*、`mid_<profile>.nml`):終了ステータス 0。レコードは十二個。すべての値が有限である。レコード 1、6 および 12 が `golden/mid_<profile>.csv` に要素ごとに一致する。すべてのレコードについて、`h`、`u`、`v`、`s` のそれぞれの `max |q|` と `sqrt(mean(q²))` が、`rtol = 1e-9`、および上に定めたその変数の `atol`(`h` について `1e-13`、`u`、`v` について `1e-14`、`s` について `1e-20`)で `golden/mid_<profile>_summary.csv` に一致する。要約量はその変数と同じ単位を持つので、その変数の `atol` を用いる。これにより、`euler` を用いるプロファイルのレコード 1 の `s` を吸収する。これは厳密な算術では 0 であり(静止状態からの 1 ステップは渦なしの速度を与える)、`1e-25` 程度の丸め誤差のみを含む。
+- `p_base_pass`(*プロファイルごと*、`base_<profile>.nml`。`centered2_euler` については引数なし、および `pulse.nml` でも実行する):終了ステータス 0。レコードは 600 個。`time(n) = n × 1200.0` が厳密に成り立つ。すべての値が有限である。レコード 1、100、200、300、400、500、600 における要約量が、`rtol = 1e-8`、および `p_mid_pass` と同じ各変数の `atol` で `golden/base_<profile>_summary.csv` に一致する。`centered2_euler` の三つの基準設定の実行は、内容が同一のファイルを生成する。
+- `p_netcdf_format_pass`(`tiny_centered2_euler.nml`):ファイルは NetCDF classic(CDF-1)である。その次元、変数、型、`units` および `long_name` 属性は、まさに §8 のものである(他の変数、次元、変数属性はない)。`time` は無制限次元である。`x = [0, 100000, 200000, 300000]` および `y = [0, 150000, 300000]` が厳密に成り立つ。大域属性はまさに §8 のものであり、`problem_id = "pulse"`、`problem_version = "0.2.1"`、`centered2_euler` のプロファイルと部品の ID、その他すべての版が `"0.2.0"`、数値属性は namelist の値に等しい。
 - `p_selection_pass`(*プロファイルごと*、`tiny_<profile>.nml`):大域属性 `profile_id`、`space_id`、`time_id` がプロファイルとその `deps.yaml` の部品を示す。すべての部品の版属性が、プロファイルの `deps.yaml` および `pulse/deps.yaml` の制約を満たす。実装済みの二つのプロファイルの間で `profile_id` のみを変えると、結果は他方のプロファイルの期待値 (golden) に変わる(`p_tiny_pass` で確認する)。
 - `p_not_implemented_xfail`(実装が実装していない、列挙された各プロファイル、`tiny_<profile>.nml`):コード `profile_not_implemented`。出力ファイルはない。
 - `p_errors_xfail`:以下の各実行は、0 でない終了ステータスで終了し、示したコードで 1 行 `pulse: error: <code>: ...` を標準エラーに書き出し、その `output_path` にファイルを残さない。
