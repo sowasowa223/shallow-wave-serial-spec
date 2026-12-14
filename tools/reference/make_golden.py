@@ -13,6 +13,13 @@ Two kinds of output are produced from ``swm_reference``:
 
 The case inputs below are the ones the ``tests.md`` files state in prose; a
 change to either must be made to both.
+
+``--check`` compares the text outside numbers exactly and each number with
+``|new - old| <= CHECK_ATOL + CHECK_RTOL * |old|``: NumPy and libm builds round
+differently in the last bits, and values that are zero in exact arithmetic
+hold only rounding noise whose sign can change. ``--write`` rewrites only the
+files that fail this comparison, so that regenerating in another environment
+does not churn files whose values did not change.
 """
 
 from __future__ import annotations
@@ -32,6 +39,29 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = ROOT / "spec"
 COMP = SPEC / "component/dynamics/shallow_water"
 PULSE = SPEC / "problem/shallow_water/pulse"
+
+
+CHECK_RTOL = 1e-9
+CHECK_ATOL = 1e-20
+NUMBER_RE = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?")
+
+
+def same_values(old: str | None, new: str) -> bool:
+    """True when old and new differ only in numbers, each within tolerance."""
+    if old is None:
+        return False
+    if old == new:
+        return True
+    if NUMBER_RE.split(old) != NUMBER_RE.split(new):
+        return False
+    a, b = NUMBER_RE.findall(old), NUMBER_RE.findall(new)
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        r, q = float(x), float(y)
+        if not abs(q - r) <= CHECK_ATOL + CHECK_RTOL * abs(r):
+            return False
+    return True
 
 
 def fmt(x: float) -> str:
@@ -279,7 +309,7 @@ def main() -> int:
     bad = []
     for path, content in targets.items():
         old = path.read_text() if path.exists() else None
-        if old != content:
+        if not same_values(old, content):
             if args.write:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content)
