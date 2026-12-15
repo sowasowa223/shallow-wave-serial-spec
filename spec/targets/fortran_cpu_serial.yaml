@@ -1,12 +1,12 @@
 # Implementation target (spec/CONVENTIONS.md §2). Carries no physics.
 target_id: fortran_cpu_serial
-target_version: "0.2.0"
+target_version: "0.2.1"
 language: fortran
 language_standard: f2008
 precision: {real: float64}
 compiler:
   name: gfortran
-  minimum_version: "9"
+  minimum_version: "8"
   flags: ["-std=f2008", "-O2", "-fimplicit-none", "-Wall", "-Wextra", "-fcheck=bounds"]
   # -ffast-math, -Ofast and other value-changing flags are forbidden: the golden values assume IEEE double arithmetic.
   forbidden_flags: ["-ffast-math", "-Ofast", "-fopenmp", "-fcoarray"]

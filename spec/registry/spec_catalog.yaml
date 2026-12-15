@@ -79,5 +79,5 @@ specs:
     default_config: spec/problem/shallow_water/pulse/pulse.nml
 targets:
   - target_id: fortran_cpu_serial
-    target_version: "0.2.0"
+    target_version: "0.2.1"
     path: spec/targets/fortran_cpu_serial.yaml
